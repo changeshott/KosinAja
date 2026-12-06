@@ -374,22 +374,22 @@ SELECT s.pengguna_id,
 -- ==========================================
 INSERT INTO fasilitas (nama_fasilitas, kategori, lingkup) VALUES
 -- A. Kategori Fasilitas Kamar Tidur
-('Kasur Springbed + Sprei & Bantal Guling', 'Fasilitas Kamar Tidur', 'kamar'),
+('Kasur Standar', 'Fasilitas Kamar Tidur', 'kamar'),
 ('AC', 'Fasilitas Kamar Tidur', 'kamar'),
-('Meja Belajar Ergonomis + Kursi Busa Nyaman', 'Fasilitas Kamar Tidur', 'kamar'),
-('Lemari Pakaian 2 Pintu + Cermin Full-Body', 'Fasilitas Kamar Tidur', 'kamar'),
+('Meja Belajar + Kursi', 'Fasilitas Kamar Tidur', 'kamar'),
+('Lemari Pakaian', 'Fasilitas Kamar Tidur', 'kamar'),
 ('WiFi', 'Fasilitas Kamar Tidur', 'kamar'),
-('Multi Stop Kontak Meja & Lampu', 'Fasilitas Kamar Tidur', 'kamar'),
-('TV Kabel / Smart TV 32 Inch', 'Fasilitas Kamar Tidur', 'kamar'),
+('Stop Kontak', 'Fasilitas Kamar Tidur', 'kamar'),
+('TV', 'Fasilitas Kamar Tidur', 'kamar'),
 
 -- B. Kategori Fasilitas Kamar Mandi Dalam
-('Shower Air Panas', 'Fasilitas Kamar Mandi Dalam', 'kamar'),
-('Kloset Duduk', 'Fasilitas Kamar Mandi Dalam', 'kamar'),
+('Shower', 'Fasilitas Kamar Mandi Dalam', 'kamar'),
+('Kloset', 'Fasilitas Kamar Mandi Dalam', 'kamar'),
 ('Wastafel, Cermin, & Rak Sabun Dinding', 'Fasilitas Kamar Mandi Dalam', 'kamar'),
 
 -- C. Kategori Fasilitas Bersama & Gedung Kos (lingkup 'bersama' -> dipasang lewat fasilitas_kos)
-('Dapur Bersama (Kompor, Kulkas, Dispenser Galon)', 'Fasilitas Bersama', 'bersama'),
-('Parkir Motor/Mobil', 'Fasilitas Bersama', 'bersama'),
+('Dapur Bersama', 'Fasilitas Bersama', 'bersama'),
+('Tempat Parkir', 'Fasilitas Bersama', 'bersama'),
 ('Ruang Jemur', 'Fasilitas Bersama', 'bersama'),
 ('Bebas Jam Malam', 'Fasilitas Bersama', 'bersama'),
 ('CCTV 24 Jam', 'Fasilitas Bersama', 'bersama');
