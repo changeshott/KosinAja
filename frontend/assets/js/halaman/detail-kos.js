@@ -151,12 +151,10 @@ function renderRincian() {
   if (!kamar) return;
   const n = Number(document.querySelector('[name="durasi_sewa_bulan"]').value || 1);
   const sewa = kamar.harga_per_bulan * n;
-  const deposit = kamar.deposit_kunci || 0;
   isi('rincian').innerHTML = `
     <h4>RINCIAN ESTIMASI BIAYA</h4>
     <div><span>${rupiah(kamar.harga_per_bulan)} × ${labelDurasi(n)}</span><span>${rupiah(sewa)}</span></div>
-    <div><span>Deposit kunci (dikembalikan)</span><span>${rupiah(deposit)}</span></div>
-    <div class="total"><span>Total Pembayaran Pertama</span><b>${rupiah(sewa + deposit)}</b></div>`;
+    <div class="total"><span>Total Pembayaran Pertama</span><b>${rupiah(sewa)}</b></div>`;
 }
 
 function renderLokasi() {

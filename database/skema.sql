@@ -124,7 +124,6 @@ CREATE TABLE kamar (
     nomor_kamar VARCHAR(20) NOT NULL,
     tipe_kamar VARCHAR(100) NOT NULL,
     harga_per_bulan NUMERIC(12, 2) NOT NULL CHECK (harga_per_bulan >= 0),
-    deposit_kunci NUMERIC(12, 2) DEFAULT 0 CHECK (deposit_kunci >= 0),
     -- Diisi otomatis oleh trigger dari tabel reservasi; 'Perbaikan' diset manual oleh admin
     status status_kamar_enum NOT NULL DEFAULT 'Tersedia',
     -- Status publikasi: FALSE = Draft (disembunyikan), TRUE = Public (ditampilkan)

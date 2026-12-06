@@ -27,14 +27,14 @@ INSERT INTO fasilitas_kos (kos_id, fasilitas_id) VALUES
 (2, 11), (2, 12), (2, 13), (2, 15),
 (3, 12), (3, 13);
 
-INSERT INTO kamar (kos_id, nomor_kamar, tipe_kamar, harga_per_bulan, deposit_kunci, is_published) VALUES
-(1, 'A1', 'Standar', 650000,  100000, TRUE),
-(1, 'A2', 'Standar', 650000,  100000, TRUE),
-(1, 'B1', 'AC + KM Dalam', 1100000, 200000, TRUE),
-(2, '101', 'Standar', 750000,  100000, TRUE),
-(2, '102', 'AC + KM Dalam', 1250000, 200000, TRUE),
-(2, '103', 'AC + KM Dalam', 1250000, 200000, FALSE),
-(3, '1A', 'Standar', 600000,  0, TRUE);
+INSERT INTO kamar (kos_id, nomor_kamar, tipe_kamar, harga_per_bulan, is_published) VALUES
+(1, 'A1', 'Standar', 650000, TRUE),
+(1, 'A2', 'Standar', 650000, TRUE),
+(1, 'B1', 'AC + KM Dalam', 1100000, TRUE),
+(2, '101', 'Standar', 750000, TRUE),
+(2, '102', 'AC + KM Dalam', 1250000, TRUE),
+(2, '103', 'AC + KM Dalam', 1250000, FALSE),
+(3, '1A', 'Standar', 600000, TRUE);
 
 INSERT INTO detail_kamar (kamar_id, panjang_m, lebar_m, kapasitas, lantai, tipe_kasur, listrik, ventilasi, kamar_mandi, deskripsi_suasana) VALUES
 (1, 3, 3, 1, 1, 'Single 90x200', 'Include',       'Jendela Luar', 'Luar',  'Dekat ruang jemur.'),
