@@ -72,22 +72,31 @@ function labelBayar(r) {
   return '';
 }
 
+// "Atur survei" hanya untuk penyewa yang mencentang survei dahulu; sisanya cukup Setuju/Tolak (+ Chat WA).
+function bolehAturSurvei(r) {
+  return mintaSurvei(r) && r.status_reservasi === 'Pending';
+}
+
+function mintaSurvei(r) {
+  return [true, 1, '1', 't', 'true'].includes(r.is_survei_dahulu);
+}
+
 function tombolRespon(r) {
   return `
-    ${r.status_reservasi === 'Pending' ? '<button class="btn-pill biru whitespace-nowrap" data-aksi="survei">Atur survei</button>' : ''}
+    ${bolehAturSurvei(r) ? '<button class="btn-pill biru whitespace-nowrap" data-aksi="survei">Atur survei</button>' : ''}
     <button class="btn-setuju" data-aksi="setujui">Setuju</button>
     <button class="btn-tolak-merah" data-aksi="tolak">Tolak</button>`;
 }
 
 function labelStatus(r) {
-  const mintaSurvei = [true, 1, '1', 't', 'true'].includes(r.is_survei_dahulu) && r.status_reservasi === 'Pending'
+  const permintaanSurvei = bolehAturSurvei(r)
     ? '<span class="pill-status biru">Minta survei lokasi</span>' : '';
   const jadwal = r.status_reservasi === 'Survei' && r.jadwal_survei
     ? `<span class="sel-sub">${tanggal(r.jadwal_survei.slice(0, 10))}, ${esc(r.jadwal_survei.slice(11, 16))}</span>` : '';
   const batas = r.status_reservasi === 'Pending' && r.batas_konfirmasi
     ? `<span class="info-respons">Respons sebelum ${tanggal(r.batas_konfirmasi.slice(0, 10))}, ${esc(r.batas_konfirmasi.slice(11, 16))}</span>` : '';
   const label = { Pending: 'Menunggu respons', Survei: 'Jadwal survei' }[r.status_reservasi] || r.status_reservasi;
-  return `<div class="status-reservasi"><span class="pill-status ${KELAS_STATUS[r.status_reservasi] || 'abu'}">${esc(label)}</span>${mintaSurvei}${jadwal}${batas}</div>`;
+  return `<div class="status-reservasi"><span class="pill-status ${KELAS_STATUS[r.status_reservasi] || 'abu'}">${esc(label)}</span>${permintaanSurvei}${jadwal}${batas}</div>`;
 }
 
 async function aksi(e) {

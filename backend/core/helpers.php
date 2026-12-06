@@ -131,3 +131,9 @@ function labelDurasi(int $bulan): string
     if ($bl) $bagian[] = "$bl Bulan";
     return implode(' ', $bagian);
 }
+
+/** Boolean dari PostgreSQL via PDO bisa berupa bool, 't'/'f', '1'/'0', atau null. */
+function boolDb($nilai): bool
+{
+    return in_array($nilai, [true, 1, '1', 't', 'true', 'TRUE'], true);
+}

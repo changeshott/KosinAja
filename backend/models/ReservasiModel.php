@@ -100,8 +100,13 @@ class ReservasiModel
         if ($aksi === 'tolak' && empty($data['catatan_pemilik'])) {
             Response::invalid(['catatan_pemilik' => 'Alasan penolakan wajib diisi']);
         }
-        if ($aksi === 'survei' && empty($data['jadwal_survei'])) {
-            Response::invalid(['jadwal_survei' => 'Wajib diisi']);
+        if ($aksi === 'survei') {
+            if (!boolDb($lama['is_survei_dahulu'] ?? null)) {
+                Response::error('Penyewa tidak meminta survei lokasi, langsung setujui atau tolak', 409);
+            }
+            if (empty($data['jadwal_survei'])) {
+                Response::invalid(['jadwal_survei' => 'Wajib diisi']);
+            }
         }
 
         $diubah = DB::query("
@@ -135,6 +140,8 @@ class ReservasiModel
     /** Tambah field turunan yang langsung dipakai tampilan (inisial avatar, label durasi, link WA). */
     public static function format(array $r): array
     {
+        // Penyewa mencentang "survei dahulu" -> hanya saat ini pemilik boleh menjadwalkan survei
+        $r['is_survei_dahulu'] = boolDb($r['is_survei_dahulu'] ?? null);
         return angka($r, ['total_biaya', 'jumlah_dp']) + [
             'penyewa_inisial' => inisial($r['penyewa_nama']),
             'penyewa_wa'      => linkWhatsApp($r['penyewa_telepon']),

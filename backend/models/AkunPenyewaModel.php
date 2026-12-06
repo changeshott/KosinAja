@@ -28,6 +28,8 @@ class AkunPenyewaModel
                 ? linkWhatsApp($r['pemilik_telepon']) : null;
             unset($r['pemilik_telepon']);
             $r['bisa_diulas'] = $r['status_reservasi'] === 'Selesai' && !$r['ulasan_id'];
+            // 'f' dari PostgreSQL bersifat truthy di JS, jadi normalkan dulu sebelum dikirim
+            $r['is_survei_dahulu'] = boolDb($r['is_survei_dahulu']);
             return angka($r, ['total_biaya', 'jumlah_dp', 'harga_per_bulan']);
         }, $baris);
     }
