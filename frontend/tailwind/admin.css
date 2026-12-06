@@ -309,6 +309,9 @@
     @apply fixed z-30 w-40 p-2 bg-white rounded-xl shadow-[0_12px_32px_-6px_rgba(30,41,59,.2)] border border-garis;
     & button, & a { @apply w-full flex items-center gap-2 py-2 px-2.5 rounded-lg text-12 text-navy text-left hover:bg-biru-pucat hover:text-aksen; }
     & svg { @apply text-abu; }
+    /* Tindakan merusak (hentikan penyewaan) dipisah garis dan diberi warna merah */
+    & button.bahaya { @apply mt-1 pt-2.5 border-t border-garis rounded-t-none text-merah-tua hover:bg-[#fee2e2] hover:text-merah-tua; }
+    & button.bahaya svg { @apply text-merah-tua; }
   }
   .paginasi {
     @apply flex gap-1.5;
@@ -500,6 +503,9 @@
   .cek-persetujuan { @apply flex items-start gap-2 text-12 leading-5 text-teks cursor-pointer; }
   .cek-persetujuan input { @apply mt-1 accent-aksen; }
   .modal-persetujuan [data-ok]:disabled { @apply opacity-50 cursor-not-allowed; }
+  .modal-hentikan { @apply max-w-[480px] p-6; }
+  .modal-hentikan textarea { @apply min-h-[60px] text-13 mb-3.5; }
+  .modal-hentikan [data-ok]:disabled { @apply opacity-50 cursor-not-allowed; }
   .modal-jadwal { @apply max-w-[440px]; }
   .label-jadwal { @apply block text-12 font-semibold text-teks mb-1.5; }
   .input-jadwal { @apply w-full h-11 border border-garis rounded-[10px] px-3 bg-white text-14 text-navy; }

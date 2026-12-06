@@ -6,7 +6,6 @@ class KamarModel
         'nomor_kamar'     => 'required|string|max:20',
         'tipe_kamar'      => 'required|string|max:100',
         'harga_per_bulan' => 'required|numeric|min:0',
-        'deposit_kunci'   => 'numeric|min:0',
         'is_published'    => 'bool',
     ];
 
@@ -54,7 +53,7 @@ class KamarModel
 
         // Penghuni = reservasi Disetujui yang masa sewanya belum berakhir
         $baris = DB::semua("
-            SELECT k.id, k.nomor_kamar, k.tipe_kamar, k.harga_per_bulan, k.deposit_kunci, k.status, k.is_published,
+            SELECT k.id, k.nomor_kamar, k.tipe_kamar, k.harga_per_bulan, k.status, k.is_published,
                    d.lantai, d.panjang_m, d.lebar_m, d.kapasitas, d.kamar_mandi,
                    (SELECT url_foto FROM foto_kamar f WHERE f.kamar_id = k.id ORDER BY urutan, id LIMIT 1) AS foto,
                    (SELECT COALESCE(json_agg(f.nama_fasilitas ORDER BY f.id), '[]')
@@ -78,14 +77,14 @@ class KamarModel
              ORDER BY d.lantai NULLS LAST, k.nomor_kamar', $p);
         return array_map(function ($r) {
             $r['fasilitas'] = json_decode($r['fasilitas'], true);
-            return angka($r, ['harga_per_bulan', 'deposit_kunci', 'panjang_m', 'lebar_m']);
+            return angka($r, ['harga_per_bulan', 'panjang_m', 'lebar_m']);
         }, $baris);
     }
 
     /** Form Edit Kamar: kamar + detail + fasilitas + foto. */
     public static function find(int $kamarId, int $adminId): array
     {
-        $kamar = angka(self::pastikanMilik($kamarId, $adminId), ['harga_per_bulan', 'deposit_kunci']);
+        $kamar = angka(self::pastikanMilik($kamarId, $adminId), ['harga_per_bulan']);
         $detail = DB::satu('SELECT * FROM detail_kamar WHERE kamar_id = :id', ['id' => $kamarId]);
         $kamar['detail'] = $detail ? angka($detail, ['panjang_m', 'lebar_m']) : null;
         $kamar['fasilitas'] = DB::semua('

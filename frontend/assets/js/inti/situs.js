@@ -132,8 +132,6 @@ function renderKakiSitus() {
           <ul>
             <li><a href="${FRONTEND}bantuan#faq">Pertanyaan Umum</a></li>
             <li><a href="${FRONTEND}daftar-mitra">Daftarkan Kos Anda</a></li>
-            <li>Jl. Soekarno Hatta No. 9, Malang</li>
-            <li>halo@kosinaja.test</li>
           </ul>
         </div>
       </div>

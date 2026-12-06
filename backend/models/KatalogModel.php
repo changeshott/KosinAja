@@ -177,9 +177,9 @@ class KatalogModel
         $kos['kamar'] = array_map(function ($k) {
             $k['fasilitas'] = json_decode($k['fasilitas'], true);
             $k['foto'] = json_decode($k['foto'], true);
-            return angka($k, ['harga_per_bulan', 'deposit_kunci', 'panjang_m', 'lebar_m']);
+            return angka($k, ['harga_per_bulan', 'panjang_m', 'lebar_m']);
         }, DB::semua("
-            SELECT k.id, k.nomor_kamar, k.tipe_kamar, k.harga_per_bulan, k.deposit_kunci, k.status,
+            SELECT k.id, k.nomor_kamar, k.tipe_kamar, k.harga_per_bulan, k.status,
                    d.panjang_m, d.lebar_m, d.kapasitas, d.lantai, d.tipe_kasur, d.listrik, d.ventilasi,
                    d.kamar_mandi, d.deskripsi_suasana, d.minimal_sewa_bulan, d.peraturan_kamar,
                    (SELECT COALESCE(json_agg(json_build_object('id', f.id, 'nama', f.nama_fasilitas, 'kategori', f.kategori) ORDER BY f.id), '[]')

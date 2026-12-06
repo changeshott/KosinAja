@@ -12,6 +12,7 @@ const SVG_T = {
   surat: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>',
   kiri: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>',
   kanan: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>',
+  keluar: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
 };
 
 let semua = [];
@@ -197,6 +198,7 @@ function klikTabel(e) {
   tutupMenu();
   if (aksi === 'detail') bukaDetail(p);
   if (aksi === 'tagihan') cetakTagihan(p);
+  if (aksi === 'hentikan') hentikanPenyewaan(p);
 }
 
 function bukaMenu(sel, tombol) {
@@ -208,7 +210,8 @@ function bukaMenu(sel, tombol) {
   menu.innerHTML = `
     <button data-aksi="detail" role="menuitem">${SVG_T.mata}Lihat detail</button>
     <button data-aksi="tagihan" role="menuitem">${SVG_T.berkas}Cetak tagihan</button>
-    <a href="${esc(linkNotifikasi(p))}" target="_blank" rel="noopener" role="menuitem">${SVG_T.surat}Kirim notifikasi</a>`;
+    <a href="${esc(linkNotifikasi(p))}" target="_blank" rel="noopener" role="menuitem">${SVG_T.surat}Kirim notifikasi</a>
+    ${p.status_huni === 'selesai' ? '' : `<button data-aksi="hentikan" class="bahaya" role="menuitem">${SVG_T.keluar}Hentikan penyewaan</button>`}`;
   menu.addEventListener('click', (e) => {
     const item = e.target.closest('button[data-aksi]');
     if (!item) return;
@@ -217,6 +220,7 @@ function bukaMenu(sel, tombol) {
     tutupMenu();
     if (aksi === 'detail') bukaDetail(p);
     if (aksi === 'tagihan') cetakTagihan(p);
+    if (aksi === 'hentikan') hentikanPenyewaan(p);
   });
   document.body.appendChild(menu);
   // Popup berada di luar area tabel agar tidak terpotong oleh scroll container.
@@ -244,6 +248,76 @@ function linkNotifikasi(p) {
     ? `Halo ${p.nama_lengkap}, kami dari ${kos}. Ini pengingat pembayaran sewa Kamar ${p.nomor_kamar} (reservasi ${p.kode_reservasi}). Sisa tagihan yang belum dibayar sebesar ${rupiah(sisa)}. Silakan hubungi pemilik jika sudah membayar atau ingin mengonfirmasi rincian tagihan. Terima kasih.`
     : `Halo ${p.nama_lengkap}, kami dari ${kos}. Masa sewa Kamar ${p.nomor_kamar} akan berakhir pada ${tanggal(p.tanggal_keluar)}. Mohon beri tahu kami jika ingin membicarakan perpanjangan. Terima kasih.`;
   return `${p.wa}?text=${encodeURIComponent(pesan)}`;
+}
+
+/**
+ * Hentikan penyewaan: keluarkan penyewa dari kamar lebih awal.
+ * Penyewa aktif -> reservasi 'Selesai' (riwayat tetap tersimpan);
+ * penyewa yang belum masuk -> 'Dibatalkan' (hilang dari daftar).
+ * Status kamar kembali 'Tersedia' otomatis lewat trigger trg_sinkron_status_kamar.
+ */
+async function hentikanPenyewaan(p) {
+  const belumMasuk = p.status_huni === 'akan_masuk';
+  const sisa = p.total_biaya - p.jumlah_dp;
+  const alasan = await konfirmasiHentikan(p, belumMasuk, sisa);
+  if (alasan === null) return;
+
+  try {
+    await api(`reservasi?id=${p.reservasi_id}&aksi=${belumMasuk ? 'batalkan' : 'selesai'}`, {
+      method: 'PATCH',
+      body: alasan ? { catatan_pemilik: alasan } : undefined,
+    });
+    toast(`Penyewaan ${p.nama_lengkap} dihentikan, Kamar ${p.nomor_kamar} kembali tersedia`);
+    muat();
+  } catch (err) {
+    toast(err.message || 'Gagal menghentikan penyewaan', true);
+  }
+}
+
+/** Promise: string alasan (boleh kosong) kalau dikonfirmasi, null kalau dibatalkan. */
+function konfirmasiHentikan(p, belumMasuk, sisa) {
+  return new Promise((resolve) => {
+    const modal = document.createElement('div');
+    modal.className = 'modal buka';
+    modal.innerHTML = `
+      <section class="modal-isi modal-hentikan" role="dialog" aria-modal="true" aria-labelledby="judul-hentikan">
+        <h3 id="judul-hentikan">Hentikan penyewaan?</h3>
+        <p><b>${esc(p.nama_lengkap)}</b> akan dikeluarkan dari <b>Kamar ${esc(p.nomor_kamar)}</b>.</p>
+        <div class="catatan-persetujuan">
+          <p><b>1.</b> Status kamar berubah menjadi <b>Tersedia</b> dan bisa disewakan lagi.</p>
+          <p><b>2.</b> ${belumMasuk
+            ? 'Reservasi dibatalkan dan baris ini hilang dari Kelola Penyewa.'
+            : 'Masa sewa ditutup hari ini dan penyewa pindah ke tab <b>Selesai</b>.'}</p>
+          ${sisa > 0 ? `<p><b>3.</b> Masih ada sisa tagihan <b>${rupiah(sisa)}</b> yang belum dibayar. Selesaikan dulu bila perlu.</p>` : ''}
+        </div>
+        <label class="label-jadwal" for="alasan-hentikan">Alasan (opsional, dilihat penyewa)</label>
+        <textarea id="alasan-hentikan" rows="2" placeholder="Mis. penyewa pindah lebih awal atas kesepakatan bersama"></textarea>
+        <label class="cek-persetujuan"><input type="checkbox"> Saya yakin ingin menghentikan penyewaan ini.</label>
+        <div class="modal-aksi">
+          <button class="btn-abu" type="button" data-batal>Batal</button>
+          <button class="btn-merah" type="button" data-ok disabled>Hentikan Penyewaan</button>
+        </div>
+      </section>`;
+    document.body.appendChild(modal);
+
+    const tutup = (hasil) => {
+      document.removeEventListener('keydown', tombolEscape);
+      modal.remove();
+      resolve(hasil);
+    };
+    const tombolEscape = (e) => { if (e.key === 'Escape') tutup(null); };
+    const cek = modal.querySelector('input[type="checkbox"]');
+    const ok = modal.querySelector('[data-ok]');
+    cek.addEventListener('change', () => { ok.disabled = !cek.checked; });
+    modal.querySelector('[data-batal]').addEventListener('click', () => tutup(null));
+    modal.addEventListener('click', (e) => { if (e.target === modal) tutup(null); });
+    ok.addEventListener('click', () => {
+      ok.disabled = true;
+      tutup(modal.querySelector('#alasan-hentikan').value.trim());
+    });
+    document.addEventListener('keydown', tombolEscape);
+    cek.focus();
+  });
 }
 
 function cetakTagihan(p) {
