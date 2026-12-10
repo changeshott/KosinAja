@@ -80,16 +80,19 @@ function renderKepala() {
   });
 }
 
-function renderGaleri() {
-  // 1 foto besar + 4 kecil: foto gedung dulu, lalu foto kamar
-  const foto = [
-    ...kos.foto.map((f) => ({ src: f.url_foto, ket: f.kategori })),
-    ...kos.kamar.flatMap((k) => k.foto.map((src) => ({ src, ket: `Kamar ${k.nomor_kamar}` }))),
-  ].slice(0, 5);
-  while (foto.length < 5) foto.push({ src: null, ket: '' });
+function renderGaleri(kamarDipilih = null) {
+  const fotoKamar = kamarDipilih?.foto || [];
+  const foto = fotoKamar.length
+    ? fotoKamar.slice(0, 5).map((src) => ({ src, ket: labelNomorKamar(kamarDipilih.nomor_kamar) }))
+    : kos.foto.slice(0, 5).map((f) => ({ src: f.url_foto, ket: f.kategori }));
   isi('galeri').innerHTML = foto.map((f, i) => `
     <figure><img src="${esc(fotoKos(f.src, i))}" alt="${esc(f.ket || kos.nama_kos)}" onerror="${CADANGAN_ONERROR(i)}">
       ${f.ket ? `<figcaption>${esc(f.ket)}</figcaption>` : ''}</figure>`).join('');
+}
+
+function labelNomorKamar(nomor) {
+  const teks = String(nomor || '').trim();
+  return /^kamar\b/i.test(teks) ? teks : `Kamar ${teks}`;
 }
 
 function pilihKamar(id) {
@@ -97,6 +100,7 @@ function pilihKamar(id) {
   const url = new URL(location.href);
   if (kamar) url.searchParams.set('kamar', kamar.id);
   history.replaceState(null, '', url);
+  renderGaleri(kamar);
 
   if (!kamar) {
     isi('pilih-kamar').innerHTML = '<p>Belum ada kamar yang dipublikasikan.</p>';
@@ -106,7 +110,7 @@ function pilihKamar(id) {
 
   isi('pilih-kamar').innerHTML = kos.kamar.map((k) => `
     <button type="button" data-kamar="${k.id}" class="${k.id === kamar.id ? 'aktif' : ''} ${k.status === 'Perbaikan' ? 'perbaikan' : ''}">
-      Kamar ${esc(k.nomor_kamar)}<small>${esc(k.tipe_kamar)} · ${LABEL_STATUS[k.status] || k.status}</small></button>`).join('');
+      ${esc(labelNomorKamar(k.nomor_kamar))}<small>${esc(k.tipe_kamar)} · ${LABEL_STATUS[k.status] || k.status}</small></button>`).join('');
 
   const spek = [
     ['Ukuran', k_ukuran(kamar)], ['Lantai', kamar.lantai === 0 ? 'Dasar' : kamar.lantai ?? '-'],
@@ -139,7 +143,7 @@ function pilihKamar(id) {
   isi('kamar-lain').innerHTML = lain.map((k, i) => `
     <button type="button" class="kartu-kamar-lain" data-kamar="${k.id}">
       <img src="${esc(fotoKos(k.foto[0], i + 1))}" alt="" onerror="${CADANGAN_ONERROR(i + 1)}" loading="lazy">
-      <span class="isi"><span><b>Kamar ${esc(k.nomor_kamar)}</b><small>${esc(k.tipe_kamar)} · ${LABEL_STATUS[k.status] || k.status}</small></span>
+      <span class="isi"><span><b>${esc(labelNomorKamar(k.nomor_kamar))}</b><small>${esc(k.tipe_kamar)} · ${LABEL_STATUS[k.status] || k.status}</small></span>
         <span class="harga"><b>${rupiah(k.harga_per_bulan)}</b><span>/bln</span></span></span>
     </button>`).join('') || '<p class="sel-sub">Tidak ada kamar lain di kos ini.</p>';
   document.querySelector('#btn-ajukan').disabled = kamar.status === 'Perbaikan';

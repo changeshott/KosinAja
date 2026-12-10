@@ -169,11 +169,7 @@ function blokPenghuni(k) {
 }
 
 function blokPemeriksaan() {
-  return `<div class="blok-pemeriksaan">
-    <div><b>Pemeriksaan Unit</b>
-      <span><img src="../assets/img/ikon-ceklis-kecil.svg" width="8.829" height="6.514" alt="">Lolos Standar Kebersihan</span></div>
-    <img src="../assets/img/ikon-sapu.svg" width="16.5" height="20.167" alt="">
-  </div>`;
+  return '';
 }
 
 function tombolUtama(k) {

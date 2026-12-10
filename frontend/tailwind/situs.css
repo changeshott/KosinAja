@@ -340,7 +340,7 @@
     & figure { @apply relative m-0 bg-biru-muda overflow-hidden; }
     & figure:first-child { @apply row-span-2 max-md:col-span-2 max-md:row-auto; }
     & figure:nth-child(n+4) { @apply max-md:hidden; }
-    & img { @apply size-full object-cover block; }
+    & img { @apply size-full object-contain block; }
     & figcaption { @apply absolute left-3 bottom-3 py-1 px-2.5 rounded-lg bg-slate-900/55 backdrop-blur-[6px] text-white text-12 font-medium; }
   }
   .kartu-detail {
