@@ -84,7 +84,6 @@ function renderSidebar(aktif) {
       <nav class="menu">
         ${MENU_PENGELOLA.map((m) => `<a href="${m.href}" class="${m.id === aktif ? 'aktif' : ''}">${esc(m.label)}</a>`).join('')}
       </nav>
-      ${document.body.hasAttribute('data-gedung') ? `<img class="sidebar-gedung" src="${ASET}/gedung-kos.png" alt="">` : ''}
     </div>
     <div class="sidebar-bawah">
       <a href="${FRONTEND}" class="kartu-beranda" id="tombol-keluar">

@@ -84,7 +84,6 @@
     @apply max-md:static max-md:w-full max-md:h-auto;
   }
   .sidebar-atas { @apply overflow-y-auto; }
-  .sidebar-gedung { @apply block w-full opacity-35 mt-6 pointer-events-none max-md:hidden; }
   .brand { @apply flex items-center gap-2.5 h-16 px-6; }
   .brand-lambang { @apply size-10 rounded-xl bg-biru/10 grid place-items-center; }
   .brand-teks {
